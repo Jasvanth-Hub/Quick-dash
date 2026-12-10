@@ -1,154 +1,143 @@
 import Button from "react-bootstrap/Button";
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import Container from "react-bootstrap/esm/Container";
 import Form from "react-bootstrap/Form";
 import InputGroup from "react-bootstrap/InputGroup";
 import Modal from "react-bootstrap/Modal";
 import Card from "react-bootstrap/Card";
 import { v4 as uuidv4 } from "uuid";
+
+
 const Cards = () => {
-  const [cards, setcards] = useState([]);
-  const [card, setcard] = useState({
+  const [cards, setCards] = useState([]);
+  const [card, setCard] = useState({
     id: "",
     title: "",
     description: "",
     imageUrl: "",
   });
 
-  useState(()=>{
-    const data = localStorage.getItem("cards") || []
-    if(data?.length>0)
-    {
-      setcards(JSON.parse(data))
-    }
-  },[])
-
   const [show, setShow] = useState(false);
-  const [edit, setedit] = useState(false);
-  const handleClose = () => setShow(false);
+  const [edit, setEdit] = useState(false);
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const data = localStorage.getItem("cards");
+    if (data) {
+      setCards(JSON.parse(data));
+    }
+  }, []);
+
+  const handleClose = () => {
+    setShow(false);
+    setEdit(false);
+  };
   const handleShow = () => setShow(true);
-  const [search, setsearch] = useState("");
 
   const handleSaveCard = () => {
-    let existingCardId = card.id;
-    console.log(existingCardId);
-    if (existingCardId) {
-      const newCards = cards.filter((c) => c.id !== existingCardId);
-      setcards([...newCards, card]);
-      localStorage.setItem("cards",JSON.stringify(newCards))
-      handleClose();
-      setcard({
-        id: "",
-        title: "",
-        description: "",
-        imageUrl: "",
-      });
-      return;
+    let updatedCards;
+    if (card.id) {
+      updatedCards = cards.map((c) => (c.id === card.id ? card : c));
+    } else {
+      const newCard = { ...card, id: uuidv4() };
+      updatedCards = [...cards, newCard];
     }
-    const cardId = uuidv4();
-    card.id = cardId;
-    setcards([...cards, card]);
-    localStorage.setItem("cards",JSON.stringify(cards))
+
+    setCards(updatedCards);
+    localStorage.setItem("cards", JSON.stringify(updatedCards));
+    setCard({ id: "", title: "", description: "", imageUrl: "" });
     handleClose();
-    setcard({
-      id: "",
-      title: "",
-      description: "",
-      imageUrl: "",
-    });
   };
 
   const handleDeleteCard = (id) => {
-    let filteredCards = cards.filter((card) => card.id !== id);
-    setcards(filteredCards);
-    localStorage.setItem("cards",JSON.stringify(filteredCards))
+    const filteredCards = cards.filter((c) => c.id !== id);
+    setCards(filteredCards);
+    localStorage.setItem("cards", JSON.stringify(filteredCards));
   };
+
   const handleEdit = (id) => {
-    setedit(true);
-    let editCard = cards.filter((card) => card.id === id)[0];
-    setcard(editCard);
+    setEdit(true);
+    const editCard = cards.find((c) => c.id === id);
+    setCard(editCard);
     handleShow();
   };
-  return (
-    <div style={{backgroundColor:"#585a5c",height:"100%"}}>
-      <Container className="pt-3 p-2 d-flex flex-column justify-content-center ">
-        <InputGroup className="mb-3 d-flex justify-content-center ">
-          <InputGroup.Text id="basic-addon1" value={search} onClick={(e)=>{
-            setsearch(e.target.value)
-          }}>
-            Search
-          </InputGroup.Text>
-          <Form.Control
-            placeholder="Search by title"
-            aria-label="search-title"
-            aria-describedby="basic-addon1"
-          />
-          <Button
-            size="lg"
-            variant="info"
-            onClick={() => {
-              setcard({
-                id: "",
-                title: "",
-                description: "",
-                imageUrl: "",
-              });
-              handleShow();
-            }}
-          >
-            Add Card
-          </Button>
-        </InputGroup>
 
-        <Modal show={show} onHide={handleClose}>
+  const filteredCards = cards.filter((c) =>
+    c.title.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div
+      style={{
+        backgroundColor: "#585a5c",
+        minHeight: "calc(100vh - 56px)", // Adjusts for standard 56px Navbar so there's no extra scroll
+      }}
+      className="d-flex flex-column py-4"
+    >
+      <Container>
+        <div className="d-flex justify-content-center mb-4">
+          <InputGroup style={{ maxWidth: "600px" }} className="shadow-sm">
+            <InputGroup.Text id="basic-addon1">Search</InputGroup.Text>
+            <Form.Control
+              placeholder="Search by title..."
+              aria-label="search-title"
+              aria-describedby="basic-addon1"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <Button
+              variant="info"
+              className="fw-semibold"
+              onClick={() => {
+                setEdit(false);
+                setCard({ id: "", title: "", description: "", imageUrl: "" });
+                handleShow();
+              }}
+            >
+              Add Card
+            </Button>
+          </InputGroup>
+        </div>
+
+        <Modal show={show} onHide={handleClose} centered>
           <Modal.Header closeButton>
-            <Modal.Title>{edit ? "Edit Card" : "New Card"} </Modal.Title>
+            <Modal.Title>{edit ? "Edit Card" : "New Card"}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <Form>
-              <Form.Group
-                className="mb-3"
-                controlId="exampleForm.ControlInput1"
-              >
+              <Form.Group className="mb-3" controlId="cardTitle">
                 <Form.Label>Title</Form.Label>
                 <Form.Control
                   required
                   type="text"
-                  onChange={(e) => {
-                    setcard({ ...card, title: e.target.value });
-                  }}
-                  placeholder="enter title"
+                  onChange={(e) => setCard({ ...card, title: e.target.value })}
+                  placeholder="Enter title"
                   value={card.title}
                 />
               </Form.Group>
-              <Form.Group
-                className="mb-3"
-                controlId="exampleForm.ControlTextarea1"
-              >
+              <Form.Group className="mb-3" controlId="cardDescription">
                 <Form.Label>Description</Form.Label>
                 <Form.Control
-                  onChange={(e) => {
-                    setcard({ ...card, description: e.target.value });
-                  }}
+                  onChange={(e) =>
+                    setCard({ ...card, description: e.target.value })
+                  }
                   required
                   as="textarea"
                   rows={3}
+                  placeholder="Enter description (max 70 chars)"
                   value={card.description}
                   maxLength={70}
                 />
               </Form.Group>
-              <Form.Group
-                className="mb-3"
-                controlId="exampleForm.ControlInput1"
-              >
+              <Form.Group className="mb-3" controlId="cardImage">
                 <Form.Label>Image URL</Form.Label>
                 <Form.Control
-                  onChange={(e) => {
-                    setcard({ ...card, imageUrl: e.target.value });
-                  }}
+                  onChange={(e) =>
+                    setCard({ ...card, imageUrl: e.target.value })
+                  }
                   required
                   type="text"
-                  placeholder="enter image url"
+                  placeholder="Enter image URL"
                   value={card.imageUrl}
                 />
               </Form.Group>
@@ -158,51 +147,59 @@ const Cards = () => {
             <Button variant="secondary" onClick={handleClose}>
               Close
             </Button>
-            <Button variant="primary" onClick={() => handleSaveCard()}>
+            <Button variant="primary" onClick={handleSaveCard}>
               Save Card
             </Button>
           </Modal.Footer>
         </Modal>
 
-        <Container className=" p-3 gap-4  d-flex justify-content-evenly flex-wrap ">
-          {cards.map((card,ind) => {
-            return (
-              <div key={ind}>
-                <Card className="bg-dark mb-4" style={{ width: "18rem", height:"27rem"}}>
-                  <Card.Img className="bg-dark  w-100 h-50"
-                    variant="top"
-                    src={card?.imageUrl}
-                    style={{ width: "200px" }}
-                  />
-                  <Card.Body className="bg-dark text-white d-flex flex-column justify-content-between">
-                    <div>
-                    <Card.Title>{card?.title}</Card.Title>
-                    <Card.Text>{card?.description}</Card.Text>
-                    </div>
-                    <div className="d-flex justify-content-between">
-                      <Button
-                        variant="primary"
-                        onClick={() => handleEdit(card.id)}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => {
-                          window.confirm(
-                            "Are You Sure want to delete this card"
-                          ) && handleDeleteCard(card.id);
-                        }}
-                      >
-                        Delete
-                      </Button>
-                    </div>
-                  </Card.Body>
-                </Card>
-              </div>
-            );
-          })}
-        </Container>
+        <div className="d-flex justify-content-center flex-wrap gap-4 pt-2">
+          {filteredCards.map((item) => (
+            <Card
+              key={item.id}
+              className="bg-dark text-white shadow border-0"
+              style={{ width: "18rem", height: "27rem" }}
+            >
+              <Card.Img
+                variant="top"
+                src={item.imageUrl || "https://placeholder.com"}
+                style={{ height: "12rem", objectFit: "cover" }}
+              />
+              <Card.Body className="d-flex flex-column justify-content-between">
+                <div>
+                  <Card.Title className="text-truncate">{item.title}</Card.Title>
+                  <Card.Text className="small text-light opacity-75">
+                    {item.description}
+                  </Card.Text>
+                </div>
+                <div className="d-flex justify-content-between pt-2">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="px-3"
+                    onClick={() => handleEdit(item.id)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    className="px-3"
+                    onClick={() => {
+                      if (
+                        window.confirm("Are you sure you want to delete this card?")
+                      ) {
+                        handleDeleteCard(item.id);
+                      }
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </Card.Body>
+            </Card>
+          ))}
+        </div>
       </Container>
     </div>
   );

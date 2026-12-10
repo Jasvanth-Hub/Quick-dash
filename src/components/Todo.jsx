@@ -1,165 +1,184 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
+import { Container, Card, Button, Form, InputGroup, Table } from "react-bootstrap";
 
 const Todo = () => {
-  const [todo, settodo] = useState("");
-  const [todolist, settodolist] = useState([]);
-  const [currentTab, setCurrentTab] = useState('All');
+  const [todo, setTodo] = useState("");
+  const [todolist, setTodolist] = useState([]);
+  const [currentTab, setCurrentTab] = useState("All");
 
   useEffect(() => {
-    const data = localStorage.getItem("todolist") || [];
-    if (data?.length > 0) {
-      settodolist(JSON.parse(data));
+    const data = localStorage.getItem("todolist");
+    if (data) {
+      setTodolist(JSON.parse(data));
     }
   }, []);
 
-  const handleStatusChange = (index, newStatus) => {
-    const updatedList = [...todolist];
-    updatedList[index].status = newStatus;
-    settodolist(updatedList);
+  const handleAddTodo = (e) => {
+    e.preventDefault();
+    if (todo.trim().length === 0) return;
+
+    const newTask = { id: Date.now(), task: todo.trim(), status: "Pending" };
+    const updatedList = [...todolist, newTask];
+    setTodolist(updatedList);
+    localStorage.setItem("todolist", JSON.stringify(updatedList));
+    setTodo("");
+  };
+
+  const handleStatusChange = (taskId, newStatus) => {
+    const updatedList = todolist.map((item) =>
+      item.id === taskId ? { ...item, status: newStatus } : item
+    );
+    setTodolist(updatedList);
     localStorage.setItem("todolist", JSON.stringify(updatedList));
   };
 
-  const filterListByTab = (tab) => {
-    if (tab === 'All') return todolist;
-    return todolist.filter((task) => task.status === tab);
+  const handleRemove = (taskId) => {
+    const updatedList = todolist.filter((item) => item.id !== taskId);
+    setTodolist(updatedList);
+    localStorage.setItem("todolist", JSON.stringify(updatedList));
   };
 
+  const filteredList =
+    currentTab === "All"
+      ? todolist
+      : todolist.filter((task) => task.status === currentTab);
+
   return (
-    <div style={{ display: "flex", justifyContent: "center", flexDirection: "column", alignItems: "center", minHeight: "100vh", backgroundColor: "#f4f4f9", padding: "20px" }}>
-      <div style={{ width: "100%", maxWidth: "700px", backgroundColor: "#fff", padding: "20px", borderRadius: "8px", boxShadow: "0 4px 10px rgba(0,0,0,0.1)" }}>
-        <h1 style={{ color: "#333", textAlign: "center", marginBottom: "20px", fontSize: "28px" }}>Todo App</h1>
+    <Container
+      fluid
+      style={{ minHeight: "calc(100vh - 56px)" }}
+      className="d-flex justify-content-center align-items-center bg-secondary bg-gradient p-4"
+    >
+      <Card
+        style={{ width: "100%", maxWidth: "700px" }}
+        className="bg-dark text-white shadow-lg border-0 rounded-4"
+      >
+        <Card.Body className="p-4">
+          <Card.Title className="fs-3 fw-bold text-center mb-1">
+            Todo App
+          </Card.Title>
+          <Card.Subtitle className="mb-4 text-primary small text-center">
+            Manage and track your daily tasks
+          </Card.Subtitle>
 
-        {/* Tabs for filtering tasks */}
-        <div style={{ display: "flex", justifyContent: "space-around", marginBottom: "20px" }}>
-          {['All', 'Pending', 'In Progress', 'Completed'].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setCurrentTab(tab)}
-              style={{
-                padding: "10px 15px",
-                fontSize: "16px",
-                borderRadius: "8px",
-                border: currentTab === tab ? "2px solid #007bff" : "1px solid #ddd",
-                backgroundColor: currentTab === tab ? "#007bff" : "#fff",
-                color: currentTab === tab ? "#fff" : "#333",
-                cursor: "pointer",
-                transition: "background-color 0.3s ease",
-              }}
+          {/* Separated Dark Filter Buttons (No White Borders) */}
+          <div className="d-flex justify-content-between gap-2 mb-4">
+            {["All", "Pending", "In Progress", "Completed"].map((tab) => {
+              const isActive = currentTab === tab;
+              return (
+                <Button
+                  key={tab}
+                  onClick={() => setCurrentTab(tab)}
+                  style={{
+                    backgroundColor: isActive ? "#0d6efd" : "#16191c",
+                    color: isActive ? "#ffffff" : "#adb5bd",
+                  }}
+                  className="flex-fill border-0 rounded-3 py-2 fw-medium shadow-none"
+                >
+                  {tab}
+                </Button>
+              );
+            })}
+          </div>
+
+          {/* Input and Add Todo button (Matches Counter's outline-success) */}
+          <Form onSubmit={handleAddTodo} className="mb-4">
+            <InputGroup className="gap-2">
+              <Form.Control
+                type="text"
+                style={{ backgroundColor: "#16191c" }}
+                className="text-white border-0 rounded-3 shadow-none py-2 px-3"
+                value={todo}
+                onChange={(e) => setTodo(e.target.value)}
+                placeholder="Enter a new task..."
+              />
+              <Button
+                type="submit"
+                variant="outline-success"
+                disabled={todo.trim().length === 0}
+                className="px-4 fw-semibold rounded-3"
+              >
+                Add Todo
+              </Button>
+            </InputGroup>
+          </Form>
+
+
+          <div className="table-responsive" style={{ maxHeight: "340px" }}>
+            <Table
+              variant="dark"
+              hover
+              borderless
+              className="align-middle mb-0"
+              style={{ "--bs-table-bg": "transparent" }}
             >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {/* Input and Add Todo button */}
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "20px" }}>
-          <input
-            style={{
-              padding: "12px",
-              fontSize: "18px",
-              borderRadius: "8px",
-              border: "1px solid #ddd",
-              flexGrow: 1,
-              marginRight: "10px",
-              outline: "none",
-            }}
-            type='text'
-            value={todo}
-            onChange={(e) => settodo(e.target.value)}
-            placeholder='Enter Todo'
-          />
-          <button
-            disabled={todo.trim().length === 0}
-            onClick={() => {
-              const newTask = { task: todo, status: 'Pending' };
-              const updatedList = [...todolist, newTask];
-              settodolist(updatedList);
-              localStorage.setItem("todolist", JSON.stringify(updatedList));
-              settodo("");
-            }}
-            style={{
-              padding: "12px 20px",
-              backgroundColor: todo.trim().length === 0 ? "#ccc" : "#007bff",
-              color: "white",
-              fontSize: "16px",
-              border: "none",
-              borderRadius: "8px",
-              cursor: todo.trim().length === 0 ? "not-allowed" : "pointer",
-              transition: "background-color 0.3s ease",
-            }}
-          >
-            Add Todo
-          </button>
-        </div>
-
-        {/* Task List based on selected tab */}
-        <div style={{ marginTop: "20px" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ backgroundColor: "#007bff", color: "white", textAlign: "left", fontSize: "16px" }}>
-                <th style={{ padding: "10px" }}>S.No</th>
-                <th style={{ padding: "10px" }}>Task</th>
-                <th style={{ padding: "10px" }}>Status</th>
-                <th style={{ padding: "10px", textAlign: "center" }}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filterListByTab(currentTab).length > 0 ? (
-                filterListByTab(currentTab).map((todo, ind) => (
-                  <tr key={ind} style={{ borderBottom: "1px solid #ddd" }}>
-                    <td style={{ padding: "10px", color: "#555" }}>{ind + 1}</td>
-                    <td style={{ padding: "10px", color: "#333" }}>{todo.task}</td>
-                    <td style={{ padding: "10px", color: todo.status === 'Pending' ? "#ffc107" : todo.status === 'In Progress' ? "#17a2b8" : "#28a745" }}>
-                      <select
-                        value={todo.status}
-                        onChange={(e) => handleStatusChange(ind, e.target.value)}
-                        style={{
-                          padding: "8px",
-                          fontSize: "14px",
-                          borderRadius: "6px",
-                          border: "1px solid #ddd",
-                          outline: "none",
-                          cursor: "pointer",
-                        }}
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                      </select>
-                    </td>
-                    <td style={{ padding: "10px", textAlign: "center" }}>
-                      <button
-                        onClick={() => {
-                          const updateddata = todolist.filter((_, ind2) => ind2 !== ind);
-                          settodolist(updateddata);
-                          localStorage.setItem("todolist", JSON.stringify(updateddata));
-                        }}
-                        style={{
-                          padding: "8px 12px",
-                          backgroundColor: "#dc3545",
-                          color: "white",
-                          border: "none",
-                          borderRadius: "6px",
-                          cursor: "pointer",
-                          fontSize: "14px",
-                          transition: "background-color 0.3s ease",
-                        }}
-                      >
-                        Remove
-                      </button>
+              <thead className="border-bottom border-secondary text-primary">
+                <tr>
+                  <th>#</th>
+                  <th>Task</th>
+                  <th>Status</th>
+                  <th className="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredList.length > 0 ? (
+                  filteredList.map((item, ind) => (
+                    <tr
+                      key={item.id || ind}
+                      className="border-bottom border-secondary"
+                    >
+                      <td className="text-secondary">{ind + 1}</td>
+                      <td className="text-white">{item.task}</td>
+                      <td>
+                        <Form.Select
+                          size="sm"
+                          value={item.status}
+                          onChange={(e) =>
+                            handleStatusChange(item.id, e.target.value)
+                          }
+                          style={{
+                            backgroundColor: "#16191c",
+                            width: "135px",
+                            cursor: "pointer",
+                          }}
+                          className={`border-0 shadow-none fw-medium ${
+                            item.status === "Pending"
+                              ? "text-warning"
+                              : item.status === "In Progress"
+                              ? "text-info"
+                              : "text-success"
+                          }`}
+                        >
+                          <option value="Pending">Pending</option>
+                          <option value="In Progress">In Progress</option>
+                          <option value="Completed">Completed</option>
+                        </Form.Select>
+                      </td>
+                      <td className="text-center">
+                        <Button
+                          variant="outline-danger"
+                          size="sm"
+                          className="px-3"
+                          onClick={() => handleRemove(item.id)}
+                        >
+                          Remove
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="4" className="text-center py-4 text-primary">
+                      No tasks found for "{currentTab}".
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="4" style={{ textAlign: "center", padding: "20px", color: "#888" }}>No tasks found for this status.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+                )}
+              </tbody>
+            </Table>
+          </div>
+        </Card.Body>
+      </Card>
+    </Container>
   );
 };
 

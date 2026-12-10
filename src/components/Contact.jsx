@@ -1,26 +1,34 @@
 import React from "react";
 
 const Contact = () => {
-  return (
-    <div style={{ backgroundColor: "pink", height: "92vh", padding: "20px" }}>
-      <div
-        className="d-flex border flex-column align-items-center"
+return (
+  <div
+    className="d-flex justify-content-center align-items-center"
+    style={{ backgroundColor: "pink", height: "92vh", padding: "20px" }}
+  >
+    <div
+      className="d-flex border flex-column align-items-center text-center"
+      style={{
+        backgroundColor: "white",
+        padding: "30px",
+        borderRadius: "7px",
+      }}
+    >
+      <img
+        src="https://img.magnific.com/premium-vector/contact-icon-vector-template-illustration-logo-design_942802-3310.jpg"
+        alt="contact us"
         style={{
-          backgroundColor: "white",
-          padding: "10px",
-          borderRadius: "7px",
+          width: "120px",
+          height: "120px",
+          objectFit: "cover",
+          borderRadius: "50%",
+          marginBottom: "20px",
         }}
-      >
-        <img
-          style={{ borderRadius: "6px", marginBottom: "20px" }}
-          src="https://www.thedestinycalls.com/images/image-11.jpg"
-          alt="contact us"
-        />
-        <h2>Email : jasvanth143@gmail.com</h2>
-        <h2>Phone no : 6305XXXX71</h2>
-      </div>
+      />
+      <h2>Email : bhukyajasvanth@gmail.com</h2>
     </div>
-  );
+  </div>
+);
 };
 
 export default Contact;

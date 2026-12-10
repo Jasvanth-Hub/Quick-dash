@@ -8,6 +8,7 @@ import About from "./components/About";
 import Contact from "./components/Contact";
 import Home from "./components/Home";
 import {createBrowserRouter,RouterProvider,} from "react-router-dom";
+import Users from "./components/users/Users";
 
 
 const router = createBrowserRouter([
@@ -38,6 +39,10 @@ const router = createBrowserRouter([
   {
     path: "/toggleTheme",
     element: <ToggleTheme/>,
+  },
+  {
+    path: "/users",
+    element: <Users/>,
   },
 ]);
 
