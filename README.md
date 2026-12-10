@@ -1,78 +1,101 @@
-# TodoApp
+# ⚡ QuickDash
 
-A simple and responsive TodoApp built with React, designed to help users efficiently manage their daily tasks. This app allows users to organize their tasks with different statuses like **Pending**, **Ongoing**, and **Completed**, and view them in corresponding sections.
+**QuickDash** is a multi-utility React dashboard featuring a collection of interactive mini-apps built with **React** and **React-Bootstrap**. Designed with a sleek dark-mode-first UI, it brings everyday tools—from task management to API data fetching—together in one responsive interface.
 
-## Features
+---
 
-- **Add New Tasks**: Quickly add tasks to your list.
-- **Delete Tasks**: remove tasks as needed.
-- **Task Status**: Set the status of tasks to:
-  - **Pending**
-  - **Ongoing**
-  - **Completed**
-- **Separate Sections**: Tasks are categorized and can be viewed in separate sections based on their status for better organization.
-- **Responsive Design**: Works seamlessly on different screen sizes.
+## ✨ Features
 
-## Technologies Used
+* **✅ Todo App:** Task tracker with status filtering (`All`, `Pending`, `In Progress`, `Completed`), inline status updates, and `localStorage` persistence.
+* **🔢 Counter App:** Increment and decrement values with real-time status feedback (positive, negative, or zero) and an instant Light/Dark theme switcher.
+* **🃏 Cards Manager:** Full CRUD (Create, Read, Update, Delete) card gallery with live title search, modal forms, custom image URLs, and automatic `localStorage` persistence.
+* **👥 Users Directory:** Fetches and displays live user records (First Name, Last Name, Email) from the [FakerAPI](https://fakerapi.it) using `axios`, complete with a loading spinner state.
+* **💖 Theme Switcher:** Interactive mood and theme toggle featuring an animated, glowing heartbeat (`♡` / `♥`) with smooth color transitions.
 
-- React
-- HTML/CSS
-- JavaScript
-- GitHub Pages for deployment
+---
 
-## Access the App
+## 🛠️ Tech Stack
 
-You can access the live version of the TodoApp via GitHub Pages:
+* **Frontend:** React (Create React App)
+* **UI & Styling:** React-Bootstrap, Bootstrap 5, Custom CSS
+* **HTTP Client:** Axios
+* **Routing & Utilities:** React Router DOM, UUID
+* **Storage:** Browser `localStorage` (for Cards and Todo data)
 
-[Live Demo](https://Jasvanth-Hub.github.io/todo-app/)
+---
 
-## Getting Started
+## 🚀 Getting Started (Run Locally)
 
-To run this project locally, follow these steps:
+Follow these steps to set up and run **QuickDash** on your local machine:
 
-### Prerequisites
+### 1. Prerequisites
+Make sure you have **Node.js** (v16 or higher) and **npm** installed on your system:
+```bash
+node -v
+npm -v
+```
 
-- Node.js installed
-- npm (Node package manager)
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Jasvanth-Hub/todo-app.git
-   ```
-
-2. Navigate into the project directory:
-   ```bash
-   cd todo-app
-   ```
-
-3. Install the dependencies:
-   ```bash
-   npm install
-   ```
-
-4. Start the development server:
-   ```bash
-   npm start
-   ```
-
-5. Open http://localhost:3000 to view it in the browser.
+### 2. Clone the Repository
+```bash
+git clone https://github.com/Jasvanth-Hub/Quick-dash.git
+cd quickdash
+```
 
 
-### Deployment
+### 3. Install Dependencies
+Install all required packages (`react-bootstrap`, `bootstrap`, `axios`, `uuid`, `react-router-dom`, etc.):
+```bash
+npm install
+```
 
-To deploy the app to GitHub Pages:
+### 4. Start the Development Server
+```bash
+npm start
+```
+The app will automatically open in your browser at **`http://localhost:3000/`**. The page reloads automatically whenever you make edits to the source files.
 
-1. Build the app:
-   ```bash
-   npm run build
-   ```
+---
 
-2. Deploy to GitHub Pages:
-   ```bash
-   npm run deploy
-   ```
+## 📁 Project Structure
+
+```text
+quickdash/
+├── public/
+│   ├── favicon.png              # Custom QuickDash browser tab icon
+│   ├── index.html               # Main HTML template
+│   └── manifest.json            # Web app manifest configuration
+├── src/
+│   ├── components/
+│   │   ├── cards/
+│   │   │   └── Cards.jsx        # CRUD card gallery with search & localStorage
+│   │   ├── users/
+│   │   │   └── Users.jsx        # FakerAPI user directory table
+│   │   ├── About.jsx            # About page
+│   │   ├── Contact.jsx          # Contact page
+│   │   ├── Counter.jsx          # Counter mini-app with theme toggle
+│   │   ├── Example.jsx          # Example component
+│   │   ├── Home.jsx             # Home dashboard page
+│   │   ├── Navbar.jsx           # Top navigation bar
+│   │   ├── Todo.jsx             # Status-filtered task manager
+│   │   └── ToggleTheme.jsx      # Animated heart theme switcher
+│   ├── App.css                  # Component-level styles
+│   ├── App.js                   # Main layout and routing
+│   ├── App.test.js              # App unit tests
+│   ├── index.css                # Global styles
+│   ├── index.js                 # App entry point
+│   ├── reportWebVitals.js       # Web performance metrics
+│   └── setupTests.js            # Jest test configuration
+├── .gitignore                   # Git ignored files
+└── package.json                 # Project dependencies and scripts
+```
 
 
-If you find this project helpful, feel free to give it a ⭐ on GitHub!
+---
+
+## 📦 Build for Production
+
+To create an optimized production build inside the `build/` folder:
+```bash
+npm run build
+```
+
